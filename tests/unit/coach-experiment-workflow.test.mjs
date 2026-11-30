@@ -14,7 +14,7 @@ const SECRET_IN_RUN_RE = /\$\{\{\s*secrets\.HABIT_KEY\s*\}\}/;
 const SECRET_ENV_RE = /^\s*HABIT_KEY:\s*\$\{\{\s*secrets\.HABIT_KEY\s*\}\}\s*$/m;
 // Real line: RESP=$(curl -sS --max-time 120 -H "x-habit-key: $HABIT_KEY" "$URL")
 const EXPERIMENT_CURL_HEADER = new RegExp(
-  String.raw`curl\b[^\n]*-H\s+"x-habit-key:\s*\$\{?HABIT_KEY\}?"[^\n]*"\$URL"`
+  String.raw`curl\b[^\n]*-H\s+"x-habit-key:\s*(?:\$HABIT_KEY|\$\{HABIT_KEY\})"[^\n]*"\$URL"`
 );
 
 function loadWorkflow() {
@@ -138,7 +138,7 @@ test('experiment curl sends x-habit-key and does not put the key in the URL', ()
 test('header assertion fails if the experiment curl omits x-habit-key', () => {
   const body = runScriptBodies(loadWorkflow())[0];
   const stripped = body.replace(
-    /-H\s+"x-habit-key:\s*\$\{?HABIT_KEY\}?"\s*/,
+    /-H\s+"x-habit-key:\s*(?:\$HABIT_KEY|\$\{HABIT_KEY\})"\s*/,
     ''
   );
   assert.match(body, EXPERIMENT_CURL_HEADER);
